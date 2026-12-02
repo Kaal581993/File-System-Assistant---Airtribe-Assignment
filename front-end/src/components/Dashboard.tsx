@@ -76,7 +76,7 @@ const Dashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-6">
-          <aside className="w-full md:w-64">
+          <aside className="w-full md:w-64 shrink-0">
             <nav className="rounded-lg shadow-md p-4" style={{ backgroundColor: 'var(--solar-base2)' }}>
               <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--solar-base02)' }}>Operations</h2>
               <ul className="space-y-2">
@@ -125,8 +125,8 @@ const Dashboard = () => {
             </div>
           </aside>
 
-          <main className="flex-1">
-            <div className="rounded-lg shadow-md" style={{ backgroundColor: 'var(--solar-base2)' }}>
+          <main className="flex-1 min-w-0">
+            <div className="rounded-lg shadow-md overflow-hidden" style={{ backgroundColor: 'var(--solar-base2)' }}>
               {activeTab === 'list' && <ListFiles />}
               {activeTab === 'read' && <ReadFile />}
               {activeTab === 'write' && <WriteFile />}

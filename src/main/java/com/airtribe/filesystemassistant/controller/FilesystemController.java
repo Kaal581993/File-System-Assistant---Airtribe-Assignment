@@ -13,6 +13,7 @@ import io.micronaut.http.annotation.Controller;
 import io.micronaut.http.annotation.Get;
 import io.micronaut.http.annotation.Post;
 import io.micronaut.http.annotation.QueryValue;
+import io.micronaut.serde.annotation.Serdeable;
 import jakarta.inject.Inject;
 
 import java.util.HashMap;
@@ -120,6 +121,7 @@ public class FilesystemController {
         return error;
     }
 
+    @Serdeable
     public static class WriteFileRequest {
         private String filepath;
         private String content;

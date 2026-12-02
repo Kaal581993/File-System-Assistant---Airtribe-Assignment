@@ -77,7 +77,7 @@ const AiAssistant = () => {
   };
 
   return (
-    <div className="p-6 rounded-lg shadow-md space-y-5" style={{ backgroundColor: 'var(--solar-base3)' }}>
+    <div className="p-6 rounded-lg shadow-md space-y-5 min-w-0" style={{ backgroundColor: 'var(--solar-base3)' }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--solar-base02)' }}>
@@ -137,7 +137,7 @@ const AiAssistant = () => {
               value={directory}
               onChange={(e) => setDirectory(e.target.value)}
               placeholder="e.g., . or resumes"
-              className="flex-1 px-4 py-2 rounded-lg focus:outline-none focus:ring-2"
+              className="flex-1 min-w-0 px-4 py-2 rounded-lg focus:outline-none focus:ring-2"
               style={{
                 border: '1px solid var(--solar-base1)',
                 backgroundColor: 'var(--solar-base3)',
@@ -147,7 +147,7 @@ const AiAssistant = () => {
             <button
               type="button"
               onClick={() => setShowFolderBrowser(true)}
-              className="px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors"
+              className="px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors shrink-0"
               style={{
                 backgroundColor: 'var(--solar-cyan)',
                 color: 'var(--solar-base3)',
@@ -345,7 +345,7 @@ const AiAssistant = () => {
                 {result.toolCalls.map((call, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-lg text-xs space-y-1.5"
+                    className="p-3 rounded-lg text-xs space-y-1.5 min-w-0"
                     style={{
                       backgroundColor: 'var(--solar-base3)',
                       border: `1px solid ${call.failed ? 'var(--solar-red)' : 'var(--solar-base1)'}`,
@@ -355,7 +355,7 @@ const AiAssistant = () => {
                       <span className="font-mono font-bold text-sm" style={{ color: 'var(--solar-cyan)' }}>
                         #{idx + 1} {call.toolName}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <span style={{ color: 'var(--solar-base01)' }}>{call.durationMs} ms</span>
                         <span
                           className="px-2 py-0.5 rounded font-semibold"
@@ -377,7 +377,7 @@ const AiAssistant = () => {
                     <div>
                       <span className="font-semibold" style={{ color: 'var(--solar-base01)' }}>Result: </span>
                       <pre
-                        className="mt-1 p-2 rounded font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto"
+                        className="mt-1 p-2 rounded font-mono whitespace-pre-wrap break-all max-h-36 overflow-y-auto"
                         style={{ backgroundColor: 'var(--solar-base2)', color: 'var(--solar-base00)' }}
                       >
                         {call.resultPreview}

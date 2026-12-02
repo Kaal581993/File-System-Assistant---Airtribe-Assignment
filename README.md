@@ -20,6 +20,88 @@ A full-stack **File System Assistant** built with **Java 25 + Micronaut**, **Lan
 
 ---
 
+## UI Screenshots
+
+### 1. List Files (with Optional Extension Filter & Folder Selector)
+![List Files UI](docs/screenshots/list-files.png)
+
+### 2. Reusable Folder & File Selector Modal
+![Folder Selector Modal](docs/screenshots/folder-selector-modal.png)
+
+### 3. Read File (Metadata, Statistics & Extracted Content)
+![Read File UI](docs/screenshots/read-file.png)
+
+### 4. Search in File (Case-Insensitive Matches & Context Snippets)
+![Search in File UI](docs/screenshots/search-in-file.png)
+
+### 5. Write File (with Target Folder Selection & File Upload)
+![Write File UI](docs/screenshots/write-file.png)
+
+### 6. AI Assistant (Live LLM Integration & Tool Execution Trace)
+![AI Assistant LLM UI](docs/screenshots/ai-assistant.png)
+
+---
+
+## Implementation Details
+
+### Backend Architecture (Java 25 + Micronaut + LangChain4j)
+
+The backend follows a layered, design-pattern-driven architecture under `src/main/java/com/airtribe/filesystemassistant/`:
+
+1. **Strategy & Factory Pattern for Document Parsing (`strategy/`, `factory/`)**:
+   - [`DocumentParser`](src/main/java/com/airtribe/filesystemassistant/strategy/DocumentParser.java) defines the common parsing contract (`parse(Path)` and `supportedExtensions()`).
+   - Concrete `@Singleton` implementations:
+     - [`PdfDocumentParser`](src/main/java/com/airtribe/filesystemassistant/strategy/impl/PdfDocumentParser.java) (Apache PDFBox 3.0.3)
+     - [`DocxDocumentParser`](src/main/java/com/airtribe/filesystemassistant/strategy/impl/DocxDocumentParser.java) (Apache POI 5.4.0)
+     - [`TxtDocumentParser`](src/main/java/com/airtribe/filesystemassistant/strategy/impl/TxtDocumentParser.java) (UTF-8 plain text)
+     - [`MarkDownFileParser`](src/main/java/com/airtribe/filesystemassistant/strategy/impl/MarkDownFileParser.java) (CommonMark 0.24.0)
+   - [`DocumentParserFactory`](src/main/java/com/airtribe/filesystemassistant/factory/DocumentParserFactory.java) receives all `DocumentParser` beans via Micronaut DI and maps normalized extensions to their corresponding strategy.
+
+2. **Facade & Sandboxed File Operations (`facade/FileSystemService.java`)**:
+   - Provides `readFile`, `listFiles`, `listDirectories`, `writeFile`, and `searchInFile`.
+   - `resolveSafePath(String)` normalizes both relative and absolute paths and enforces `resolved.startsWith(rootDir)`, throwing a `SecurityException` on any directory traversal attempt (`../`).
+   - `searchInFile` splits content line-by-line and uses `Pattern.compile(Pattern.quote(keyword), Pattern.CASE_INSENSITIVE)` to safely match special characters (like `C++`) and extract 60-character context windows around each match.
+
+3. **Immutable Domain Records (`domain_records/`)**:
+   - Uses Java records annotated with Micronaut `@Serdeable` and `@StagedBuilder` (`FileMetaData`, `FileReadResult`, `FileWriteResult`, `SearchInFileResult`, `KeywordMatch`, `AssistantQueryResult`, `AssistantStatusResult`, `ToolCallTrace`).
+   - Null fields are omitted cleanly during serialization for compact REST and LLM payloads.
+
+4. **LLM Tool-Calling Loop (`tool/ToolCaller.java`)**:
+   - Uses LangChain4j `AiServices.builder(LlmAssistant.class)` with `OpenAiChatModel` and `maxToolCallingRoundTrips(10)`.
+   - Exposes [`FileSystemLlmTools`](src/main/java/com/airtribe/filesystemassistant/tool/ToolCaller.java), a Jackson-safe adapter over `FileSystemService` that converts `java.time.Instant` timestamps into ISO-8601 strings so LangChain4j's `JacksonJsonCodec` serializes tool responses reliably without JSR-310 errors.
+   - Automatically resolves the active LLM provider (`auto` uses OpenAI when `OPENAI_API_KEY` is present, or falls back to local Ollama using `OLLAMA_HOST` / `OLLAMA_BASE_URL` `/v1`).
+   - Maps `Result<String>.toolExecutions()` into `List<ToolCallTrace>` (tool name, JSON arguments, truncated result preview, failure flag, and duration in ms).
+
+5. **REST Controllers (`controller/`)**:
+   - [`FilesystemController`](src/main/java/com/airtribe/filesystemassistant/controller/FilesystemController.java) exposes `/api/filesystem/root`, `/directories`, `/list` (optional `extension`), `/read`, `/write` (`@Serdeable` `WriteFileRequest`), and `/search`.
+   - [`AssistantController`](src/main/java/com/airtribe/filesystemassistant/controller/AssistantController.java) exposes `/api/assistant/status` (probes OpenAI config and live Ollama `/api/tags` models) and `/api/assistant/query`.
+
+### Frontend Architecture (React 19 + TypeScript + Vite + Tailwind CSS v4)
+
+The frontend lives under `front-end/src/`:
+
+1. **Typed API Client (`src/lib/api.ts`)**:
+   - Centralized Axios instance (`http://localhost:8080`) with TypeScript interfaces matching all Micronaut `@Serdeable` responses (`FileMetaData`, `FileReadResult`, `FileWriteResult`, `SearchInFileResult`, `AssistantQueryResult`, `AssistantStatusResult`).
+
+2. **Dashboard & Solarized Theme (`src/components/Dashboard.tsx`, `src/styles.css`)**:
+   - Responsive sidebar navigation switching between **List Files**, **Read File**, **Write File**, **Search in File**, and **AI Assistant (LLM)**.
+   - Live backend connectivity indicator polling `/api/filesystem/root`.
+   - Persistent Light/Dark Solarized theme toggle backed by CSS custom properties (`--solar-base3`, `--solar-blue`, `--solar-cyan`, etc.) and `localStorage`.
+
+3. **Reusable Folder & File Browser (`src/components/FolderSelectorModal.tsx`)**:
+   - Integrated across **all 5 operations** via the **📁 Select Folder** button.
+   - Fetches subdirectories (`/api/filesystem/directories`) and files (`/api/filesystem/list` without extension filter) simultaneously, displaying interactive breadcrumbs, an **Up** navigation button, folder cards, and file rows with extension badges and sizes.
+   - Supports three modes:
+     - `folder` (`ListFiles`, `AiAssistant`): lets the user browse and confirm **Select This Folder**.
+     - `file` (`ReadFile`, `SearchInFile`): lets the user navigate folders and click any file to populate `filepath`.
+     - `folder-or-file` (`WriteFile`): lets the user pick either a target folder (preserving/appending the filename) or an existing file to overwrite.
+
+4. **AI Assistant Interface (`src/components/AiAssistant.tsx`)**:
+   - Displays live LLM provider health and available Ollama models from `/api/assistant/status`.
+   - Lets users switch between `Auto`, `Local Ollama`, and `OpenAI` (with optional per-request API key input), choose a target folder context, click example queries from `problem-statement.md`, and inspect both the synthesized LLM answer and the **Tools Called by LLM** execution trace.
+
+---
+
 ## Prerequisites
 
 - **Java 25** (JDK 25 installed and on `PATH`)
@@ -144,6 +226,8 @@ curl -X POST http://localhost:8080/api/assistant/query \
 ├── build.gradle
 ├── start-all-services.sh
 ├── problem-statement.md
+├── docs/
+│   └── screenshots/          # UI screenshots embedded in README
 ├── src/
 │   ├── main/
 │   │   ├── java/com/airtribe/filesystemassistant/

@@ -39,7 +39,11 @@ const WriteFile = () => {
     } catch (err: any) {
       if (err.response?.data) {
         const errorData = err.response.data;
-        setError(`${errorData.field}: ${errorData.message}`);
+        setError(
+          errorData.field
+            ? `${errorData.field}: ${errorData.message}`
+            : errorData.message || 'Failed to write file'
+        );
       } else {
         setError('Error connecting to server');
       }
