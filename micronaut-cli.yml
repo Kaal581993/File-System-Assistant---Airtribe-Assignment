@@ -1,0 +1,6 @@
+applicationType: default
+defaultPackage: com.airtribe.filesystemassistant
+testFramework: junit
+sourceLanguage: java
+buildTool: gradle
+features: [app-name, gitignore, gradle, http-client, jackson-databind, jackson-xml, java, java-application, jdbc-hikari, junit, langchain4j-agentic, logback, micronaut-aop, micronaut-aot, micronaut-build, micronaut-configuration-validation-gradle-plugin, micronaut-http-validation, netty-server, openapi, openapi-adoc, postgres, properties, readme, serialization-jackson, shade, static-resources, test-resources]

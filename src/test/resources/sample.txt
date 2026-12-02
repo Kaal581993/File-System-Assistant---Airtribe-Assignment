@@ -1,0 +1,9 @@
+This is a sample text file for testing the TxtDocumentParser.
+
+It contains multiple lines of text.
+The parser should extract all content correctly.
+
+Word count should be accurate.
+Character count should include spaces and newlines.
+
+End of sample file.

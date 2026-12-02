@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #fdf6e3;
+  color: #657b83;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark {
+  background-color: #002b36;
+  color: #839496;
+}
+
+/* Solarized Light Theme Colors */
+:root {
+  --solar-base3: #fdf6e3;
+  --solar-base2: #eee8d5;
+  --solar-base1: #93a1a1;
+  --solar-base0: #839496;
+  --solar-base00: #657b83;
+  --solar-base01: #586e75;
+  --solar-base02: #073642;
+  --solar-base03: #002b36;
+  --solar-yellow: #b58900;
+  --solar-orange: #cb4b16;
+  --solar-red: #dc322f;
+  --solar-magenta: #d33682;
+  --solar-violet: #6c71c4;
+  --solar-blue: #268bd2;
+  --solar-cyan: #2aa198;
+  --solar-green: #859900;
+}
+
+/* Solarized Dark Theme Colors */
+body.dark {
+  --solar-base3: #002b36;
+  --solar-base2: #073642;
+  --solar-base1: #586e75;
+  --solar-base0: #657b83;
+  --solar-base00: #839496;
+  --solar-base01: #93a1a1;
+  --solar-base02: #eee8d5;
+  --solar-base03: #fdf6e3;
+  --solar-yellow: #b58900;
+  --solar-orange: #cb4b16;
+  --solar-red: #dc322f;
+  --solar-magenta: #d33682;
+  --solar-violet: #6c71c4;
+  --solar-blue: #268bd2;
+  --solar-cyan: #2aa198;
+  --solar-green: #859900;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--solar-base2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--solar-base1);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--solar-base00);
+}
