@@ -20,6 +20,19 @@ A full-stack **File System Assistant** built with **Java 25 + Micronaut**, **Lan
 
 ---
 
+## Demo Video
+
+📹 **[Watch / Download Full Application Walkthrough Video (MP4, 3.2 MB)](docs/demo/file-system-assistant-demo.mp4)**
+
+The screen recording demonstrates end-to-end usage across every operation:
+1. **List Files & Folder Selector Modal** — Browsing folders, listing all files without requiring an extension filter, and filtering by `txt`.
+2. **Read File** — Picking `sample.txt` from the folder modal and inspecting metadata, word/character statistics, and parsed content.
+3. **Search in File** — Selecting `sample.txt` and searching for `parser` to view line matches and context snippets.
+4. **Write File** — Selecting a target folder and writing a new file with status confirmation.
+5. **AI Assistant (LLM)** — Querying local Ollama (`qwen3:4b-instruct-2507-q4_K_M`) with autonomous `listFiles` and `readFile` tool calls, execution trace inspection, and Solarized Dark/Light theme switching.
+
+---
+
 ## UI Screenshots
 
 ### 1. List Files (with Optional Extension Filter & Folder Selector)
@@ -227,6 +240,7 @@ curl -X POST http://localhost:8080/api/assistant/query \
 ├── start-all-services.sh
 ├── problem-statement.md
 ├── docs/
+│   ├── demo/                 # Screen recording walkthrough (file-system-assistant-demo.mp4)
 │   └── screenshots/          # UI screenshots embedded in README
 ├── src/
 │   ├── main/
